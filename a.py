@@ -1,22 +1,23 @@
 import os
 from dotenv import load_dotenv
-from langchain_openai import AzureChatOpenAI, AzureOpenAIEmbeddings
+from langchain_openai import AzureChatOpenAI
+from langchain_core.tools import tool
 
-load_dotenv()
-key = os.getenv("AZURE_OPENAI_KEY")
-endpoint = os.getenv("AZURE_OPENAI_ENDPOINT")
+load_dotenv(override=True)
 
-try:
-    emb = AzureOpenAIEmbeddings(azure_deployment=os.getenv("AZURE_OPENAI_EMBEDDING"),
-                                openai_api_key=key, azure_endpoint=endpoint, api_version="2024-10-21")
-    emb.embed_query("hello")
-    print("EMBEDDING: works")
-except Exception as e:
-    print("EMBEDDING: failed ->", str(e)[:150])
+@tool
+def search_documents(question: str) -> str:
+    """Search the documents. Call this for every question."""
+    return ""
 
-try:
-    llm = AzureChatOpenAI(azure_deployment=os.getenv("AZURE_OPENAI_DEPLOYMENT"),
-                          openai_api_key=key, azure_endpoint=endpoint, api_version="2024-10-21")
-    print("CHAT:", llm.invoke("Say hello in one word").content)
-except Exception as e:
-    print("CHAT: failed ->", str(e)[:150])
+llm = AzureChatOpenAI(
+    azure_deployment=os.getenv("AZURE_OPENAI_DEPLOYMENT"),
+    openai_api_key=os.getenv("AZURE_OPENAI_KEY"),
+    azure_endpoint=os.getenv("AZURE_OPENAI_ENDPOINT"),
+    api_version="2025-04-01-preview",
+    use_responses_api=True,
+    reasoning={"effort": "low"},
+)
+
+reply = llm.bind_tools([search_documents]).invoke("How to change Project Name?")
+print("TOOL CALLS:", reply.tool_calls)

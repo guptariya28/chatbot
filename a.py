@@ -1,23 +1,7 @@
-import os
-from dotenv import load_dotenv
-from langchain_openai import AzureChatOpenAI
-from langchain_core.tools import tool
+from langchain_core.messages import HumanMessage, ToolMessage
 
-load_dotenv(override=True)
-
-@tool
-def search_documents(question: str) -> str:
-    """Search the documents. Call this for every question."""
-    return ""
-
-llm = AzureChatOpenAI(
-    azure_deployment=os.getenv("AZURE_OPENAI_DEPLOYMENT"),
-    openai_api_key=os.getenv("AZURE_OPENAI_KEY"),
-    azure_endpoint=os.getenv("AZURE_OPENAI_ENDPOINT"),
-    api_version="2025-04-01-preview",
-    use_responses_api=True,
-    reasoning={"effort": "low"},
-)
-
-reply = llm.bind_tools([search_documents]).invoke("How to change Project Name?")
-print("TOOL CALLS:", reply.tool_calls)
+question = HumanMessage("How to change Project Name?")
+bot = llm.bind_tools([search_documents])
+first = bot.invoke([question])
+result = ToolMessage("Open the project and edit the Name field.", tool_call_id=first.tool_calls[0]["id"])
+print(bot.invoke([question, first, result]).content)

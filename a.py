@@ -1,20 +1,12 @@
-model = os.getenv("AZURE_OPENAI_DEPLOYMENT")
+import json
 
-llm = ChatOpenAI(
-    model=model,
-    base_url=os.getenv("AZURE_OPENAI_ENDPOINT").rstrip("/") + "/openai/deployments/" + model,
-    api_key=os.getenv("AZURE_OPENAI_KEY"),
-    use_responses_api=True,
-    reasoning={"effort": "low"},
-    store=False,
-    include=["reasoning.encrypted_content"],
-    max_retries=5,
-)
+# Replace line 144 (#print("all results before sorting", matches))
+with open("before_sorting.json", "w", encoding="utf-8") as f:
+    json.dump([{"score": float(s), "content": d.page_content, "meta": d.metadata} for d, s in results], f, indent=2, ensure_ascii=False)
 
-def get_text(message):
-    if isinstance(message.content, str):
-        return message.content
-    return "".join(part.get("text", "") for part in message.content
-                   if isinstance(part, dict) and part.get("type") == "text")
+# Step 2: keep the 10 best matches overall
+results = sorted(results, key=get_score, reverse=True)[:10]
 
-"answer": get_text(state["messages"][-1]),
+# Replace line 151 (#print("my top 10 result", results))
+with open("top_10_results.json", "w", encoding="utf-8") as f:
+    json.dump([{"score": float(s), "content": d.page_content, "meta": d.metadata} for d, s in results], f, indent=2, ensure_ascii=False)

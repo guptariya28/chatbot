@@ -101,3 +101,4 @@ def new_chat():
 
 app.register_blueprint(history_bp)
 app.config["GET_USER"] = get_logged_in_user
+            return os.getenv("TEST_USER_NAME", ""), os.getenv("TEST_USER_EMAIL", "")
